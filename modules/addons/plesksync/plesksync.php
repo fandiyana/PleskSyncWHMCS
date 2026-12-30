@@ -12,6 +12,17 @@ include ("plesksync.class.php");
 
 use WHMCS\Database\Capsule;
 
+/**
+ * Escape a value for safe output in HTML.
+ *
+ * @param mixed $value
+ * @return string
+ */
+function plesksync_escape($value)
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
 //set_include_path( get_include_path() . PATH_SEPARATOR . $_SERVER['DOCUMENT_ROOT'] );
 
 function plesksync_config()
@@ -171,7 +182,7 @@ function plesksync_output($vars){
             try {
 
                 echo '<span style="font-size:7pt;color:black">';
-                echo "&rArr; Connecting to Plesk server (".$_GET['ip'].")...<br />";
+                echo "&rArr; Connecting to Plesk server (".plesksync_escape($_GET['ip'])."...<br />";
                 
                 $suspend = $_GET['suspend'];
                 $client_status = $suspend=="1" ? '16' : '0';   // 16 = client suspended
@@ -181,8 +192,8 @@ function plesksync_output($vars){
                 else echo '&rArr; Sent command to <i>unsuspend</i> the status of domain.<br />';
                 
                 $strPacket = '<packet>';
-                $strPacket .= '<client><set><filter><id>' . $_GET['cid'] . '</id></filter><values><gen_info><status>' . $client_status . '</status></gen_info></values></set></client>';
-                $strPacket .= '<domain><set><filter><id>' . $_GET['did'] . '</id></filter><values><gen_setup><status>' . $domain_status . '</status></gen_setup></values></set></domain>';
+                $strPacket .= '<client><set><filter><id>' . (int)$_GET['cid'] . '</id></filter><values><gen_info><status>' . $client_status . '</status></gen_info></values></set></client>';
+                $strPacket .= '<domain><set><filter><id>' . (int)$_GET['did'] . '</id></filter><values><gen_setup><status>' . $domain_status . '</status></gen_setup></values></set></domain>';
                 $strPacket .= '</packet>';      
                 
                 $response = sendRequest($curl, createPacket($strPacket));
@@ -234,7 +245,7 @@ function plesksync_output($vars){
           if ($results['result'] == 'success') {
             $iClientId = $results["clientid"];
             
-            echo '<span style="color:green"><br />&#10004; Added new client:</span><br /><br />&bull; Name: '. $_GET['first'] . ' ' . $_GET['last'] . '<br />&bull; Id: <a href="clientssummary.php?userid=' . $results["clientid"] . '" target="_blank">#' . $results["clientid"] . '</a>.<br />';
+            echo '<span style="color:green"><br />&#10004; Added new client:</span><br /><br />&bull; Name: '. plesksync_escape($_GET['first']) . ' ' . plesksync_escape($_GET['last']) . '<br />&bull; Id: <a href="clientssummary.php?userid=' . $results["clientid"] . '" target="_blank">#' . $results["clientid"] . '</a>.<br />';
             if (!$bNoEmail) echo '&raquo; Welcome e-mail sent.<br />';
           } else {
               echo '<span style="color:red">x WHMCS API Error: ' . $results['result'] . '<br />';
@@ -276,12 +287,12 @@ function plesksync_output($vars){
               $iProductIds = $results["productids"];
         
               echo '<br /><span style="color:green;"> &#10004; Successfully added!</span><br /><br />';
-              echo '&bull; Client: #' . $_GET["clientid"] .' <br />&bull; Hosting: ' . $_GET["domain"] . '<br />&bull; Package: #' . $_GET["packageid"] .' <br /><br />';
+              echo '&bull; Client: #' . plesksync_escape($_GET["clientid"]) .' <br />&bull; Hosting: ' . plesksync_escape($_GET["domain"]) . '<br />&bull; Package: #' . plesksync_escape($_GET["packageid"]) .' <br /><br />';
               echo '&raquo; Order Id #' . $iOrderId . '<br />';
               
               if (!empty($iInvoiceId)) echo '&raquo;  <a href="invoices.php?action=edit&id=' . $iInvoiceId . '" target="_blank">Invoice #' . $iInvoiceId . '</a><br />';
               
-              echo '&raquo; <a href="clientshosting.php?userid=' . $_GET["clientid"] . '&id=' . $iProductIds . '">Product Id # ' . $iProductIds . '</a><br />';
+              echo '&raquo; <a href="clientshosting.php?userid=' . plesksync_escape($_GET["clientid"]) . '&id=' . $iProductIds . '">Product Id # ' . $iProductIds . '</a><br />';
               
               if (!$bNoInvoice) echo '&raquo; Invoice was generated.<br />';
               if (!$bNoEmail) echo '&raquo; Order confirmation e-mail sent.<br />';
@@ -337,7 +348,7 @@ function plesksync_output($vars){
                                                      
           if ($AOResult['result'] == 'success') { // operation was successful
               echo '<span style="color:green">&#10004; Order was accepted!</span><br /><br />';
-              echo '&rArr; <strong>Please <a href="clientshosting.php?userid=' . $_GET["clientid"] . '&id=' . $results["productids"] . '">go to product profile</a> and verify:<br />&bull; Payment Method<br />&bull; Pricing<br />&bull; Billing Cycle<br />&bull; Next Due Date</strong><br />';                                      
+              echo '&rArr; <strong>Please <a href="clientshosting.php?userid=' . plesksync_escape($_GET["clientid"]) . '&id=' . $results["productids"] . '">go to product profile</a> and verify:<br />&bull; Payment Method<br />&bull; Pricing<br />&bull; Billing Cycle<br />&bull; Next Due Date</strong><br />';                                      
           } else {                          
               echo '<div style="color:red">x Order # [' . $iOrderId . '] was not accepted!</div><br />';
               echo '<div style="color:red">x WHMCS API Error: ' . $AOResult["result"] . '</div>';                                    
@@ -359,7 +370,7 @@ function plesksync_output($vars){
                 // check if existing customer in WHMCS by email address
                 if ($strEmail = (string)$userNode[0]->email) {	
 
-                  $clients = Capsule::select("SELECT * FROM `tblclients` WHERE `email` = '" .  $strEmail ."'");
+                  $clients = Capsule::select("SELECT * FROM `tblclients` WHERE `email` = ?", array($strEmail));
                   $row = json_decode(json_encode($clients), true); //convert from obj to array
                   $row = $row[0];
                                       
@@ -392,7 +403,7 @@ function plesksync_output($vars){
               
                         echo '<br /><center><input type="button" value="Attach Order to Client #' . $row['id'] . '"  id="addorderimportBtn' . $iDomainId . '" ';
                         echo 'onClick="CreateWHMCSOrder(\'addorderimportOut' . $iDomainId . '\',\'clientid=' . $row['id'];
-                        echo '&domain=' . $_GET['domain'] . '&client_login=' . ((string)$userNode[0]->login) . '&client_password=' . urlencode(((string)$userNode[0]->password)) . '\',\'packageid'. $iDomainId . '\',\'createinvoice'. $iDomainId . '\',\'sendemail' . $iDomainId . '\')"></center></div>';			      
+                        echo '&domain=' . plesksync_escape($_GET['domain']) . '&client_login=' . ((string)$userNode[0]->login) . '&client_password=' . urlencode(((string)$userNode[0]->password)) . '\',\'packageid'. $iDomainId . '\',\'createinvoice'. $iDomainId . '\',\'sendemail' . $iDomainId . '\')"></center></div>';			      
                         
                         exit;  // no import necessary -- show next step and QUIT!!!
                         
@@ -616,7 +627,7 @@ function plesksync_output($vars){
         $strSolutionText =  '<div id="createaccntOut' . $iCnt . '"> <input type="button" style="color:green;font-weight:bold" value="Verify & Import &raquo;"  onClick="ImportPleskAccount(\'createaccntOut'.$iCnt. '\',\'did=' . $iClientId  .  '&domain=' . $strDomainName . '&ip='.$strIp . '&l='.$_POST['login_name'] . '&p='.urlencode($_POST['passwd']) . '&sid='.urlencode($service_plan_id) . '\')"></div>';
 
         // search for domain name match in WHMCS (Plesk API does not return full users stats unless you request a single domain)
-				$domains = Capsule::select("SELECT *  from `tbldomains` WHERE `domain` = '$strDomainName' LIMIT 1");
+				$domains = Capsule::select("SELECT * FROM `tbldomains` WHERE `domain` = ? LIMIT 1", array($strDomainName));
         $rowDomain = json_decode(json_encode($domains), true); //convert from obj to array
 			  
         //print_r($rowDomain); ///DEBUG
