@@ -138,18 +138,18 @@ function plesksync_output($vars){
                   
                 echo '<span style="font-size:8pt;color:black">';
                 
-                echo '&bull; Name: <b>' . (string)$userNode[0]->pname . '</b><br />';		
-                echo '&bull; Company: <b>' . (string)$userNode[0]->cname . '</b><br />';
-                echo '&bull; Phone: <b>' . (string)$userNode[0]->phone . '</b><br />';
-                if ((string)$userNode[0]->fax) echo '&bull; Fax: <b>' . (string)$userNode[0]->fax . '</b><br />';
-                echo '&bull; E-mail: <b>' . (string)$userNode[0]->email . '</b><br />';
-                echo '&bull; Address:  <b>' . (string)$userNode[0]->address . '</b><br />';
-                echo '&bull; City: <b>' . (string)$userNode[0]->city . '</b><br />';
-                echo '&bull; State: <b>' . (string)$userNode[0]->state . '</b><br />';
-                echo '&bull; Postcode:  <b>' . (string)$userNode[0]->pcode . '</b><br />';
-                echo '&bull; Country:  <b>' . (string)$userNode[0]->country . '</b><br />';
-                echo '&bull; Login: <b>' . (string)$userNode[0]->login . '</b><br />';      
-                echo '&bull; Password:  <b>' . (string)$userNode[0]->password . '</b>';     
+                echo '&bull; Name: <b>' . plesksync_escape((string)$userNode[0]->pname) . '</b><br />';		
+                echo '&bull; Company: <b>' . plesksync_escape((string)$userNode[0]->cname) . '</b><br />';
+                echo '&bull; Phone: <b>' . plesksync_escape((string)$userNode[0]->phone) . '</b><br />';
+                if ((string)$userNode[0]->fax) echo '&bull; Fax: <b>' . plesksync_escape((string)$userNode[0]->fax) . '</b><br />';
+                echo '&bull; E-mail: <b>' . plesksync_escape((string)$userNode[0]->email) . '</b><br />';
+                echo '&bull; Address:  <b>' . plesksync_escape((string)$userNode[0]->address) . '</b><br />';
+                echo '&bull; City: <b>' . plesksync_escape((string)$userNode[0]->city) . '</b><br />';
+                echo '&bull; State: <b>' . plesksync_escape((string)$userNode[0]->state) . '</b><br />';
+                echo '&bull; Postcode:  <b>' . plesksync_escape((string)$userNode[0]->pcode) . '</b><br />';
+                echo '&bull; Country:  <b>' . plesksync_escape((string)$userNode[0]->country) . '</b><br />';
+                echo '&bull; Login: <b>' . plesksync_escape((string)$userNode[0]->login) . '</b><br />';      
+                echo '&bull; Password:  <b>' . plesksync_escape((string)$userNode[0]->password) . '</b>';     
                 echo '<br />';
 
                 // status = Allowed values: 0 (active) | 16 (disabled_by admin) | 4 (under backup/restore) | 256 (expired)
@@ -378,7 +378,7 @@ function plesksync_output($vars){
                         
                         echo '<div id="addorderimportOut' .  $iDomainId  . '">';
                         echo '<span style="color:green;font-weight:bold;font-size:8pt;">&#10004; User already exists in WHMCS!</span><br /><br />';
-                        echo '<div style="color:black;font-size:7pt">&bull; ' .  $strEmail .'<br />&bull; <a href="clientssummary.php?userid=' . $row['id'] . '" target="_blank">'. utf8_decode($row['firstname']) . ' '. utf8_decode($row['lastname']) . '</a><br />&bull; Id: #' . $row['id'] . '</div><br />';
+                        echo '<div style="color:black;font-size:7pt">&bull; ' . plesksync_escape($strEmail) .'<br />&bull; <a href="clientssummary.php?userid=' . $row['id'] . '" target="_blank">'. utf8_decode($row['firstname']) . ' '. utf8_decode($row['lastname']) . '</a><br />&bull; Id: #' . $row['id'] . '</div><br />';
                     
                         //Find which Plesk service plan (name) is used by this subscription
                         $plesk_service_plan = "";
@@ -420,18 +420,18 @@ function plesksync_output($vars){
                 
                 echo '<div id="createaccount_output' . $iDomainId . '"><span style="font-size:8pt;color:black"> ';
                 
-                echo 'First: <input type="text" style="font-size:7pt;color:black;"  id="pleskFirst' . $iDomainId  . '" size="21" value="' . ucfirst($strFirst) . '"/>' . ' <br />';
-                echo 'Last: <input type="text" style="font-size:7pt;color:black;"  id="pleskLast' . $iDomainId  . '" size="21" value="' . $strLast . '"/>' . ' <br />';			    
-                echo 'Company: <input type="text" style="font-size:7pt;color:black;"  id="pleskCompany' . $iDomainId  . '" size="21" value="' . (string)$userNode[0]->cname . '"/>' . ' <br />';
-                echo 'Phone: <input type="text" style="font-size:7pt;color:black;"  id="pleskPhone' . $iDomainId  . '" size="10" value="' . $strPhone . '"/>' . ' <br />';		
-                echo 'E-mail: <input type="text" style="font-size:7pt;color:black;" id="pleskEmail' . $iDomainId  . '" size="20" value="' . (string)$userNode[0]->email . '"/>' . ' <br />';
-                echo 'Address:  <input type="text" style="font-size:7pt;color:black;" id="pleskAddress' . $iDomainId  . '" size="20" value="' . (string)$userNode[0]->address . '"/>' . ' <br />';
-                echo 'City: <input type="text" style="font-size:7pt;color:black;" id="pleskCity' . $iDomainId  . '" size="12" value="' . (string)$userNode[0]->city . '"/>' . ' <br />';
-                echo 'State:  <input type="text" style="font-size:7pt;color:black;" id="pleskState' . $iDomainId  . '"  size="5" value="' . (string)$userNode[0]->state . '"/>' . ' <br />';
-                echo 'Postcode:  <input type="text" style="font-size:7pt;color:black;" id="pleskPostcode' . $iDomainId  . '" size="6" value="' . (string)$userNode[0]->pcode . '"/>' . ' <br />';
-                echo 'Country:  <input type="text" style="font-size:7pt;color:black;"  id="pleskCountry' . $iDomainId  . '" size="3" value="' . (string)$userNode[0]->country . '"/>' . ' <br />';
-                echo 'Login:  <input type="text" style="font-size:7pt;color:black;" id="pleskLogin' . $iDomainId  . '" size="15" value="' . (string)$userNode[0]->login . '"/>' . ' <br />';      
-                echo 'Password:  <input type="text" style="font-size:7pt;color:black;"  id="pleskPassword' . $iDomainId  . '" size="15" value="' . (string)$userNode[0]->password . '"/>' . ' <br />';
+                echo 'First: <input type="text" style="font-size:7pt;color:black;"  id="pleskFirst' . $iDomainId  . '" size="21" value="' . plesksync_escape(ucfirst($strFirst)) . '"/>' . ' <br />';
+                echo 'Last: <input type="text" style="font-size:7pt;color:black;"  id="pleskLast' . $iDomainId  . '" size="21" value="' . plesksync_escape($strLast) . '"/>' . ' <br />';			    
+                echo 'Company: <input type="text" style="font-size:7pt;color:black;"  id="pleskCompany' . $iDomainId  . '" size="21" value="' . plesksync_escape((string)$userNode[0]->cname) . '"/>' . ' <br />';
+                echo 'Phone: <input type="text" style="font-size:7pt;color:black;"  id="pleskPhone' . $iDomainId  . '" size="10" value="' . plesksync_escape($strPhone) . '"/>' . ' <br />';		
+                echo 'E-mail: <input type="text" style="font-size:7pt;color:black;" id="pleskEmail' . $iDomainId  . '" size="20" value="' . plesksync_escape((string)$userNode[0]->email) . '"/>' . ' <br />';
+                echo 'Address:  <input type="text" style="font-size:7pt;color:black;" id="pleskAddress' . $iDomainId  . '" size="20" value="' . plesksync_escape((string)$userNode[0]->address) . '"/>' . ' <br />';
+                echo 'City: <input type="text" style="font-size:7pt;color:black;" id="pleskCity' . $iDomainId  . '" size="12" value="' . plesksync_escape((string)$userNode[0]->city) . '"/>' . ' <br />';
+                echo 'State:  <input type="text" style="font-size:7pt;color:black;" id="pleskState' . $iDomainId  . '"  size="5" value="' . plesksync_escape((string)$userNode[0]->state) . '"/>' . ' <br />';
+                echo 'Postcode:  <input type="text" style="font-size:7pt;color:black;" id="pleskPostcode' . $iDomainId  . '" size="6" value="' . plesksync_escape((string)$userNode[0]->pcode) . '"/>' . ' <br />';
+                echo 'Country:  <input type="text" style="font-size:7pt;color:black;"  id="pleskCountry' . $iDomainId  . '" size="3" value="' . plesksync_escape((string)$userNode[0]->country) . '"/>' . ' <br />';
+                echo 'Login:  <input type="text" style="font-size:7pt;color:black;" id="pleskLogin' . $iDomainId  . '" size="15" value="' . plesksync_escape((string)$userNode[0]->login) . '"/>' . ' <br />';      
+                echo 'Password:  <input type="text" style="font-size:7pt;color:black;"  id="pleskPassword' . $iDomainId  . '" size="15" value="' . plesksync_escape((string)$userNode[0]->password) . '"/>' . ' <br />';
                   
                 echo '<br /><input type="checkbox" id="sendemail' . $iDomainId  . '" style="font-size:7pt;color:black;"><label for="sendemail' . $iDomainId  . '">Send welcome e-mail message?</label><br />';  //checked="checked"
                   
@@ -624,7 +624,7 @@ function plesksync_output($vars){
         $bhasWHMCSDomainAccount = FALSE;
         $iCountMissingFromWHMCS++;
         $strDomainNotes = "&raquo; NO hosting for this domain in WHMCS";
-        $strSolutionText =  '<div id="createaccntOut' . $iCnt . '"> <input type="button" style="color:green;font-weight:bold" value="Verify & Import &raquo;"  onClick="ImportPleskAccount(\'createaccntOut'.$iCnt. '\',\'did=' . $iClientId  .  '&domain=' . $strDomainName . '&ip='.$strIp . '&l='.$_POST['login_name'] . '&p='.urlencode($_POST['passwd']) . '&sid='.urlencode($service_plan_id) . '\')"></div>';
+        $strSolutionText =  '<div id="createaccntOut' . $iCnt . '"> <input type="button" style="color:green;font-weight:bold" value="Verify & Import &raquo;"  onClick="ImportPleskAccount(\'createaccntOut'.$iCnt. '\',\'did=' . $iClientId  .  '&domain=' . plesksync_escape($strDomainName) . '&ip='.plesksync_escape($strIp) . '&l='.plesksync_escape($_POST['login_name']) . '&p='.urlencode($_POST['passwd']) . '&sid='.urlencode($service_plan_id) . '\')"></div>';
 
         // search for domain name match in WHMCS (Plesk API does not return full users stats unless you request a single domain)
 				$domains = Capsule::select("SELECT * FROM `tbldomains` WHERE `domain` = ? LIMIT 1", array($strDomainName));
@@ -651,7 +651,7 @@ function plesksync_output($vars){
 						$strSolutionText .= '<br /><input type="checkbox" id="sendemail' . $iCnt. '" name="sendemail' . $iCnt. '" style="font-size:6pt;color:black;"> <label for="sendemail' . $iCnt. '">Send order confirmation e-mail?</label><br />';  
 							
 						$strSolutionText .= '<br /><center><input type="button" value="Attach Order to Client #'.$iWHMCSClientId.'"  id="addorderOut' . $iCnt. '" onClick="CreateWHMCSOrder(\'addorderOut'.$iCnt. '\',\'clientid=' . $iWHMCSClientId;
-						$strSolutionText .= '&domain=' . $strDomainName . '\',\'packageid'.$iCnt. '\',\'createinvoice'.$iCnt. '\',\'sendemail'.$iCnt. '\')"></center></div>';
+						$strSolutionText .= '&domain=' . plesksync_escape($strDomainName) . '\',\'packageid'.$iCnt. '\',\'createinvoice'.$iCnt. '\',\'sendemail'.$iCnt. '\')"></center></div>';
 						
 						$bhasWHMCSDomainAccount = TRUE;
         }
@@ -668,8 +668,8 @@ function plesksync_output($vars){
       echo '<td style="font-size:8pt;color:black;white-space: nowrap;">' . ($iCnt + ($iStartNumber-1)). '.</td>';
       echo '<td style="font-size:8pt;color:#6a6d6e;white-space: nowrap;" align="center">' . $iDomainId . '</td>';
       
-      if (!$bFoundinWHCMS) echo '<td style="font-size:8pt;"><strong>' . $strDomainName . '</strong>';
-      else echo '<td style="font-size:8pt"><a href="clientshosting.php?userid=' .  $iWHMCSClientId  . '&hostingid=' . $iWHMCSHostingId . '">' . $strDomainName . '</a>';
+      if (!$bFoundinWHCMS) echo '<td style="font-size:8pt;"><strong>' . plesksync_escape($strDomainName) . '</strong>';
+      else echo '<td style="font-size:8pt"><a href="clientshosting.php?userid=' .  $iWHMCSClientId  . '&hostingid=' . $iWHMCSHostingId . '">' . plesksync_escape($strDomainName) . '</a>';
       
       echo '</td>';
       echo '<td style="font-size:8pt;white-space: nowrap"><center>';
@@ -697,7 +697,7 @@ function plesksync_output($vars){
 			}
 
       echo '</td>';
-      echo '<td style="font-size:8pt;">[<a href="http://www.'. $strDomainName . '" target="_blank">www</a>]</td>';
+      echo '<td style="font-size:8pt;">[<a href="http://www.'. plesksync_escape($strDomainName) . '" target="_blank">www</a>]</td>';
       echo '<td style="font-size:8pt;white-space: nowrap;">';
       //if ((string)$resultNode->data->user->enabled == "false")  echo  '&bull; Enabled: <span style="color:red;font-weight:bold">NO</span> <br />';
       echo '&bull; Type: ';
